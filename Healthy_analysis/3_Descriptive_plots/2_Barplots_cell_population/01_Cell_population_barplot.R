@@ -90,7 +90,7 @@ celltype_counts$annotation_2 <- factor(celltype_counts$annotation_2, levels = v2
 celltype_counts$Dataset <- factor(celltype_counts$Dataset, levels = c("Xpand", "Ainciburu", "Li", "HCA"))
 
 
-pdf("/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_1/stackedbarplot_cell_composition_horizontal.pdf", width = 12, height = 4)
+pdf("/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_1/stackedbarplot_cell_composition_horizontal.pdf", width = 8, height = 4)
 ggplot(celltype_counts, aes(x = annotation_2, y = cell_count, fill = Dataset)) +
   geom_bar(stat = "identity", position = "stack") +  # Use dodge to split the bars
   scale_fill_manual(values = dataset_colors) +
@@ -104,6 +104,33 @@ ggplot(celltype_counts, aes(x = annotation_2, y = cell_count, fill = Dataset)) +
         axis.title = element_text(size = 16),
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14))
+dev.off()
+
+pdf(
+  "/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_1/stackedbarplot_cell_composition_vertical.pdf",
+  width = 6,
+  height = 10
+)
+
+ggplot(celltype_counts, aes(x = annotation_2, y = cell_count, fill = Dataset)) +
+  geom_bar(stat = "identity", position = "stack") +
+  scale_fill_manual(values = dataset_colors) +
+  labs(
+    title = "Cell Type Composition Across Datasets",
+    x = "Cell Type",
+    y = "Number of Cells"
+  ) +
+  coord_flip() +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(size = 14),
+    axis.text.y = element_text(size = 14),
+    text = element_text(size = 12),
+    axis.title = element_text(size = 16),
+    legend.title = element_text(size = 16),
+    legend.text = element_text(size = 14)
+  )
+
 dev.off()
 
 # Mature cell populations

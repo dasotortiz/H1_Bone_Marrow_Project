@@ -2,6 +2,7 @@ library(Seurat)
 library(dplyr)
 library(tidyr)
 library(purrr)
+library(ggplot2)
 
 ##############################################################################################################################
 ######################################################## FIGURE 2A ###########################################################
@@ -107,6 +108,6 @@ p <- ggplot(summary_df,aes(x = PlotCell, y = mean_expr, color = Dataset, fill = 
     legend.text = element_text(size = 16))
 
 pdf("/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_2/Line_plots_GEX_paper.pdf",
-    width = 14, height = 10)
+    width = 14, height = 6)
 print(p)
 dev.off()

@@ -4,14 +4,19 @@ library(ComplexHeatmap)
 library(circlize)
 library(Seurat)
 
-
+colors_h1 <- c(
+  `H1-1` = "#eb5e28", `H1-2` = "#e09f3e",
+  `H1-3` = "#bf0603", `H1-4` = "#f4acb7",
+  `H1-5` = "#40916c", `H1-0` = "#5a189a",
+  `H1-10` = "#0077b6"
+)
 
 ####################################################################################
 ################################### FIGURE 1F ######################################
 ############################# PERCENTAGE OF H1 BARPLOTS ############################
 ####################################################################################
 
-genes <- c("H1-0", "H1-1", "H1-2", "H1-3", "H1-4", "H1-5", "H1-10")
+genes <- c("H1-0", "H1-10", "H1-1", "H1-2", "H1-3", "H1-4", "H1-5")
 lineages <- list(
   "Lymphoid" = c("HSC", "MPP", "CLP", "ProB", "PreB"),
   "Erythroid" = c("HSC", "MPP", "MEP", "ERP"),
@@ -65,8 +70,8 @@ plot_data <- all_datasets@meta.data %>%
 
 pdf(
   "/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_1/H1_subtype_percentages_by_lineage.pdf",
-  width = 9,
-  height = 3
+  width = 8,
+  height = 2.5
 )
 
 for (lineage_name in names(lineages)) {
@@ -78,7 +83,7 @@ for (lineage_name in names(lineages)) {
     lineage_plot_data,
     aes(x = annotation_2, y = percentage, fill = H1_subtype)
   ) +
-    geom_col(width = 0.8) +
+    geom_col(width = 0.85) +
     facet_wrap(~Dataset, nrow = 1) +
     scale_fill_manual(values = colors_h1, drop = FALSE) +
     labs(
@@ -100,3 +105,12 @@ for (lineage_name in names(lineages)) {
 }
 
 dev.off()
+
+
+
+
+
+
+
+
+

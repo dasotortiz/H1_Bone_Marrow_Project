@@ -10,6 +10,21 @@ font_family <- "Helvetica"
 # Genes to plot
 features <- c("H1-0", "H1-10", "H1-1", "H1-2", "H1-3", "H1-4", "H1-5")
 
+# Lineage colors
+lineage_colors <- c(
+  "Pluripotent" = "#6c757d",
+  "Lymphoid" = "#1f77b4",
+  "Erythroid" = "#d62728",
+  "Monocyte-Dendritic" = "#2ca02c",
+  "Granulocyte" = "#9467bd"
+)
+dataset_colors <- c(
+  Xpand = "#1B9E77",
+  Ainciburu = "#D95F02",
+  Li = "#7570B3",
+  HCA = "#E7298A"
+)
+
 # Lineage definitions
 lineages_by_dataset <- list(
   Xpand = list(
@@ -133,6 +148,7 @@ top_annotation <- HeatmapAnnotation(
   Lineage = column_metadata$Lineage,
   Dataset = column_metadata$Dataset,
   col = list(Lineage = lineage_colors, Dataset = dataset_colors),
+  simple_anno_size = unit(4, "mm"),
   annotation_name_gp = gpar(fontsize = 12, fontface = "bold", fontfamily = font_family),
   annotation_legend_param = list(
     Lineage = list(
@@ -146,7 +162,7 @@ top_annotation <- HeatmapAnnotation(
   )
 )
 
-pdf("/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_2/dea_limma_h1_three_datasets_complexheatmap.pdf", width = 15, height = 3)
+pdf("/ibex/user/sotoorda/masterh1/public_data_analysis/3_datasets_analysis/plots/Manuscript_figure/Panel_2/dea_limma_h1_three_datasets_complexheatmap.pdf", width = 15, height = 2.7)
 Heatmap(
   lfc_matrix,
   cluster_rows = FALSE,
