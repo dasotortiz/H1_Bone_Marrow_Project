@@ -5,16 +5,28 @@
 # Each point is one sample x cell-type group:
 #   x = accessibility of the peak: peak counts summed over the group's cells,
 #       divided by the group's total ATAC counts (log1p CPM)
-#   y = H1-10 expression: AggregateExpression pseudobulk, as in 01_analysis.R
-#       (same QC: min cells per sample, min samples per cell type)
-# Panel titles list the selected TFs with a motif site in the peak.
-# Rho is descriptive; no p-value because each sample contributes repeated
-# cell-type points.
+#   y = H1-10 expression: AggregateExpression pseudobulk (log-normalised)
+# Groups are kept if they have >= min_cells_per_sample cells, and cell types
+# if >= min_samples_per_celltype samples pass (same thresholds as the
+# TF ~ H1-10 script, correlation_plot_rna_rna_final.R; here the cell filter is
+# applied per sample x cell-type group).
+# Panel strips show the peak location (Downstream / Promoter / Upstream) and
+# coordinates; the selected TFs with a motif site in each peak are in the
+# motif_TFs column of the output tables.
 #
-# Input : Xpand_atac_preprocessed.rds (from 00_preprocessing.R)
-# Output: Figure3F_H1-10_RNA_vs_peak_accessibility.pdf
-#         Figure3F_H1-10_RNA_vs_peak_accessibility_values.csv (values behind each point)
-#         Figure3F_H1-10_RNA_vs_peak_accessibility_rho.csv    (Rho per peak)
+# Statistics, per peak: two-sided Spearman cor.test with the asymptotic
+# t approximation (exact = FALSE), as in the TF ~ H1-10 script; BH adjustment
+# across the peaks of the window only. Each sample contributes one point per
+# cell type, and these repeated donor observations are treated as independent
+# (no donor term).
+# No explicit handling of missing or constant values: groups without a match
+# in both assays are dropped by the joins, and a constant variable would give
+# NA for Rho and the p-value.
+#
+# Input : Xpand_atac_preprocessed.rds (from preprocessing_atac.R)
+# Output: H1-10_RNA_vs_peak_accessibility.pdf
+#         H1-10_RNA_vs_peak_accessibility_values.csv (values behind each point)
+#         H1-10_RNA_vs_peak_accessibility_rho.csv    (Rho, p-value and FDR per peak)
 
 # ==============================================================================
 # 0. PACKAGES
@@ -54,7 +66,7 @@ colors_celltypes <- c(HSC = "#00441B", MPP = "#00AF99", CLP = "#98D9E9",
 # prefix if the column does not exist)
 sample_col <- "sample_id"
 
-# Pseudobulk QC - use the same values as 01_analysis.R
+# Pseudobulk QC - same thresholds as correlation_plot_rna_rna_final.R
 min_cells_per_sample     <- 30
 min_samples_per_celltype <- 3
 
@@ -116,7 +128,7 @@ peak_info <- tibble(peak_index = seq_along(peak_names),
 print(peak_info)
 
 # ==============================================================================
-# 4. QC: SAMPLE x CELL-TYPE GROUPS WITH ENOUGH CELLS (as in 01_analysis.R)
+# 4. QC: SAMPLE x CELL-TYPE GROUPS WITH ENOUGH CELLS
 # ==============================================================================
 cell_meta <- tibble(cell      = colnames(xpand),
                     Sample_ID = as.character(xpand@meta.data[[sample_col]]),
@@ -191,8 +203,9 @@ if (n_matched < nrow(rna_values)) {
           " RNA pseudobulk group(s) had no matching ATAC group (sample / cell-type names differ?).")
 }
 
-# Rho, p-value and FDR per peak. Spearman cor.test as in the TF ~ H1-10 script;
-# BH across the peaks of the window
+# Rho, p-value and FDR per peak. Two-sided Spearman cor.test, asymptotic
+# (exact = FALSE), as in the TF ~ H1-10 script; BH across the peaks of the
+# window. The sample x cell-type groups are treated as independent points.
 rho_table <- plot_values_all %>%
   group_by(peak_index, peak, Location, motif_TFs) %>%
   summarise(n_groups = n(),
